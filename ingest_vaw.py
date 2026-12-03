@@ -162,17 +162,19 @@ def extract_batch(candidates: list, pub_name: str):
                 contents=prompt,
                 config=types.GenerateContentConfig(response_mime_type="application/json")
             )
+            time.sleep(4.5)  # Stays safely under the 15 RPM free-tier limit
             parsed = json.loads(response.text)
             return parsed.get("incidents", []), model_name
         except Exception as e:
             last_error = e
             err = str(e)
+            print(f"    [!] Gemini error on {model_name}: {err}", flush=True)
+            time.sleep(4.5)
             if "429" in err or "404" in err or "503" in err:
                 continue
             raise e
 
     raise last_error
-
 def run_pipeline():
     print("Starting batched VAW RSS ingestion pipeline...", flush=True)
     inserted_items = []
